@@ -7,7 +7,7 @@ toolchain go1.26.10
 require (
 	github.com/fatih/color v1.19.0
 	github.com/gocolly/colly/v2 v2.3.0
-	github.com/projectdiscovery/goflags v0.2.1
+	github.com/projectdiscovery/goflags v0.2.2
 	golang.org/x/net v0.62.0
 )
 
