@@ -56,9 +56,9 @@ func CreateOutputFolder() {
 // CreateHostOutputFolder creates the host output folder
 // for the HTTP responses.
 // If it fails exits with an error message.
-func CreateHostOutputFolder(host string) {
+func CreateHostOutputFolder(outputFolder, host string) {
 	// Create a folder/directory at a full qualified path
-	err := os.MkdirAll(filepath.Join("output-cariddi", host), Permission0755)
+	err := os.MkdirAll(filepath.Join(outputFolder, host), Permission0755)
 	if err != nil {
 		fmt.Println("Can't create host output folder.")
 		os.Exit(1)
@@ -114,19 +114,21 @@ func CreateOutputFile(target string, subcommand string, format string) string {
 	return filename
 }
 
-// CreateIndexOutputFile takes as input the name of the index file.
+// CreateIndexOutputFile takes as input the output folder and the name of the index file.
 // It creates the output folder if needed, then checks if the index output file
 // already exists, if no cariddi creates it.
 // Whenever an instruction fails, it exits with an error message.
-func CreateIndexOutputFile(filename string) {
+func CreateIndexOutputFile(outputFolder, filename string) {
+	if err := os.MkdirAll(outputFolder, Permission0755); err != nil {
+		fmt.Println("Can't create output folder.")
+		os.Exit(1)
+	}
+
+	filename = filepath.Join(outputFolder, filename)
+
 	_, err := os.Stat(filename)
 	if os.IsNotExist(err) {
-		if _, err := os.Stat("output-cariddi/"); os.IsNotExist(err) {
-			CreateOutputFolder()
-		}
 		// If the file doesn't exist, create it.
-		filename = filepath.Join("output-cariddi", filename)
-
 		f, err := os.OpenFile(filename, os.O_CREATE|os.O_WRONLY, Permission0644)
 		if err != nil {
 			fmt.Println("Can't create output file.")
