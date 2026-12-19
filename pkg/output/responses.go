@@ -118,9 +118,9 @@ func getResponseFileName(folder, url string) string {
 // UpdateIndex updates the index file with the
 // correct information linking to HTTP responses files.
 // If it fails returns an error.
-func UpdateIndex(resp *colly.Response) error {
-	index, err := os.OpenFile(filepath.Join(CariddiOutputFolder, index),
-		os.O_APPEND|os.O_WRONLY,
+func UpdateIndex(resp *colly.Response, outputFolder string) error {
+	index, err := os.OpenFile(filepath.Join(outputFolder, index),
+		os.O_APPEND|os.O_CREATE|os.O_WRONLY,
 		fileUtils.Permission0644)
 	if err != nil {
 		return err
@@ -130,7 +130,7 @@ func UpdateIndex(resp *colly.Response) error {
 
 	builder := &bytes.Buffer{}
 
-	builder.WriteString(getResponseFileName(filepath.Join(CariddiOutputFolder, resp.Request.URL.Host),
+	builder.WriteString(getResponseFileName(filepath.Join(outputFolder, resp.Request.URL.Host),
 		resp.Request.URL.String()))
 	builder.WriteRune(' ')
 	builder.WriteString(resp.Request.URL.String())
@@ -139,7 +139,7 @@ func UpdateIndex(resp *colly.Response) error {
 	builder.WriteRune('\n')
 
 	if _, writeErr := index.Write(builder.Bytes()); writeErr != nil {
-		return fmt.Errorf("%w %s", err, "could not update index")
+		return fmt.Errorf("%w %s", writeErr, "could not update index")
 	}
 
 	return nil
@@ -148,13 +148,15 @@ func UpdateIndex(resp *colly.Response) error {
 // WriteHTTPResponse creates an HTTP response output file and
 // writes the HTTP response inside it.
 // If it fails returns an error.
-func WriteHTTPResponse(inputURL *url.URL, response []byte) error {
-	file := getResponseFileName(filepath.Join(CariddiOutputFolder, inputURL.Host), inputURL.String())
+func WriteHTTPResponse(inputURL *url.URL, response []byte, outputFolder string) error {
+	file := getResponseFileName(filepath.Join(outputFolder, inputURL.Host), inputURL.String())
 
 	outFile, err := os.OpenFile(file, os.O_CREATE|os.O_WRONLY, fileUtils.Permission0644)
 	if err != nil {
 		return err
 	}
+
+	defer outFile.Close()
 
 	if _, writeErr := outFile.Write(response); writeErr != nil {
 		return ErrHTTPResp
@@ -165,10 +167,10 @@ func WriteHTTPResponse(inputURL *url.URL, response []byte) error {
 
 // StoreHTTPResponse stores an HTTP response in a file.
 // If it fails returns an error.
-func StoreHTTPResponse(r *colly.Response) error {
-	fileUtils.CreateHostOutputFolder(r.Request.URL.Host)
+func StoreHTTPResponse(r *colly.Response, outputFolder string) error {
+	fileUtils.CreateHostOutputFolder(outputFolder, r.Request.URL.Host)
 
-	err := UpdateIndex(r)
+	err := UpdateIndex(r, outputFolder)
 	if err != nil {
 		log.Println(err)
 	}
@@ -178,7 +180,7 @@ func StoreHTTPResponse(r *colly.Response) error {
 		log.Println(err)
 	}
 
-	err = WriteHTTPResponse(r.Request.URL, response)
+	err = WriteHTTPResponse(r.Request.URL, response, outputFolder)
 	if err != nil {
 		log.Println(err)
 	}

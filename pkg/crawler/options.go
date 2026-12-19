@@ -62,6 +62,7 @@ type Scan struct {
 	FileType         int
 	Headers          map[string]string
 	StoreResp        bool
+	StoreRespDir     string
 	MaxDepth         int
 	IgnoreExtensions input.StringSlice
 
