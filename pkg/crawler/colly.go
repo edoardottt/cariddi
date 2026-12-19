@@ -136,7 +136,7 @@ func New(scan *Scan) *Results {
 
 	c.OnResponse(func(r *colly.Response) {
 		if scan.StoreResp {
-			err := output.StoreHTTPResponse(r)
+			err := output.StoreHTTPResponse(r, scan.StoreRespDir)
 			if err != nil {
 				log.Println(err)
 			}

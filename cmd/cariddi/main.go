@@ -87,6 +87,7 @@ func main() {
 		Debug:            flags.Debug,
 		UserAgent:        flags.UserAgent,
 		StoreResp:        flags.StoreResp,
+		StoreRespDir:     flags.StoreRespDir,
 		MaxDepth:         flags.MaxDepth,
 		IgnoreExtensions: flags.IgnoreExtensions,
 	}
@@ -129,7 +130,11 @@ func main() {
 	}
 
 	if config.StoreResp {
-		fileUtils.CreateIndexOutputFile("index.responses.txt")
+		if config.StoreRespDir == "" {
+			config.StoreRespDir = output.CariddiOutputFolder
+		}
+
+		fileUtils.CreateIndexOutputFile(config.StoreRespDir, "index.responses.txt")
 	}
 
 	// Read headers if needed

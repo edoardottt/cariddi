@@ -83,6 +83,8 @@ func PrintHelp() {
 		Use an external file (txt, one per line) to use custom regexes for secrets hunting.
 	-sr
 		Store HTTP responses.
+	-srd string
+		Store HTTP responses in a custom directory.
 	-t int
 		Set timeout for the requests. (default 10)
 	-ua
