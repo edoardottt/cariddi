@@ -158,6 +158,7 @@ Default: png, svg, jpg, jpeg, bmp, jfif, gif, webp, woff, woff2, ttf, tiff, tif,
 - `cat urls.txt | cariddi -oh target_name` (Results in html file)
 - `cat urls.txt | cariddi -json` (Print the output as JSON in stdout)
 - `cat urls.txt | cariddi -sr` (Store HTTP responses)
+- `cat urls.txt | cariddi -sr -srd /path/to/responses` (Store HTTP responses in a custom directory)
 - `cat urls.txt | cariddi -debug` (Print debug information while crawling)
 - `cat urls.txt | cariddi -md 3` (Max 3 depth levels)
 
@@ -219,6 +220,8 @@ Usage of cariddi:
      Use an external file (txt, one per line) to use custom regexes for secrets hunting.
   -sr
      Store HTTP responses.
+  -srd string
+     Store HTTP responses in a custom directory.
   -t int
      Set timeout for the requests. (default 10)
   -ua string

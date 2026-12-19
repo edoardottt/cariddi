@@ -98,6 +98,8 @@ type Input struct {
 	UserAgent string
 	// StoreResp stores HTTP responses.
 	StoreResp bool
+	// StoreRespDir stores HTTP responses in a custom directory.
+	StoreRespDir string
 	// MaxDepth specifies the maximum level the crawler will follow from the initial target URL
 	MaxDepth int
 	// IgnoreExtensions specifies which extensions must be ignored while scanning
@@ -152,6 +154,8 @@ func ScanFlag() Input {
 
 	storeRespPtr := flag.Bool("sr", false, "Store HTTP responses.")
 
+	storeRespDirPtr := flag.String("srd", "", "Store HTTP responses in a custom directory.")
+
 	maxDepth := flag.Int("md", 0, "Maximum depth level the crawler will follow from the initial target URL.")
 
 	var ignoreExtensions StringSlice
@@ -159,6 +163,11 @@ func ScanFlag() Input {
 	flag.Var(&ignoreExtensions, "ie", "Comma-separated list of extensions to ignore while scanning")
 
 	flag.Parse()
+
+	// Storing responses in a custom directory implies storing them.
+	if *storeRespDirPtr != "" {
+		*storeRespPtr = true
+	}
 
 	// Default Extensions to filter
 	if ignoreExtensions == nil {
@@ -194,6 +203,7 @@ func ScanFlag() Input {
 		*debugPtr,
 		*userAgentPtr,
 		*storeRespPtr,
+		*storeRespDirPtr,
 		*maxDepth,
 		ignoreExtensions,
 	}
